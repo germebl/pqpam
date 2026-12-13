@@ -7,6 +7,8 @@ Releases folgen der BOM-Version (`YYYY.MM.n`).
 
 ### Added
 
+- ADR-0003: Review-Gate über die Entwicklungszentrale (Status `central/review`), Projekt-Skills, Pflicht-Plugins,
+  Benutzerdoku auf GitHub Pages; `CLAUDE.md` (Arbeitsweise) entsprechend ergänzt.
 - M0 Fundament: Go-Modul (`go 1.27.0`, `toolchain go1.27.5`) und Verzeichnisgerüst laut Konzept,
   öffentliche Pakete `pkg/status` und `pkg/vulnwatch`.
 - `pqpamctl bom`: validiert `versions.yaml` gegen `schema/versions.schema.json` und generiert
