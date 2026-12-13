@@ -1,0 +1,39 @@
+# Build
+/bin/
+/dist/
+*.exe
+*.test
+*.out
+coverage*
+
+# Go
+/vendor/
+
+# UI
+ui/node_modules/
+ui/dist/
+
+# Lokale Konfiguration und Geheimnisse – niemals committen
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+**/unseal*
+**/root-token*
+
+# Testläufe
+test/**/tmp/
+test/**/recordings/
+
+# Editor/OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Claude Code (lokale Einstellungen)
+.claude/settings.local.json

@@ -1,0 +1,32 @@
+name: Aufgabe
+description: Arbeitspaket für einen Meilenstein (auch für Claude Code)
+labels: ["task"]
+body:
+  - type: dropdown
+    id: milestone
+    attributes:
+      label: Meilenstein
+      options: [M0, M1, M2, M3, M4, M5, M6, M7, M8]
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: Ziel
+      description: Was soll nach dieser Aufgabe funktionieren?
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Abnahmekriterien
+      description: Prüfbare Aussagen, möglichst automatisiert (Checkliste).
+      value: |
+        - [ ]
+    validations:
+      required: true
+  - type: textarea
+    id: refs
+    attributes:
+      label: Bezug
+      description: Abschnitt im Konzept, Spezifikation, ADR

@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/OWNER/pqpam/status/schema/status.schema.json",
+  "title": "pqpam status",
+  "description": "Maschinenlesbarer Status eines CI-Laufs oder Releases. Vertrag zwischen dem öffentlichen Produkt-Repository und der privaten Entwicklungszentrale. Änderungen nur abwärtskompatibel oder mit neuer schemaVersion.",
+  "type": "object",
+  "required": ["schemaVersion", "generatedAt", "source", "bom"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "1" },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "source": {
+      "type": "object",
+      "required": ["kind", "commit"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "enum": ["ci-main", "ci-pr", "release", "nightly"] },
+        "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "ref": { "type": "string" },
+        "runUrl": { "type": "string", "format": "uri" },
+        "release": { "type": "string" }
+      }
+    },
+    "bom": {
+      "type": "object",
+      "required": ["version", "components"],
+      "additionalProperties": false,
+      "properties": {
+        "version": { "type": "string" },
+        "components": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "version"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "type": "string" },
+              "version": { "type": "string" },
+              "image": { "type": "string" },
+              "digest": { "type": "string" },
+              "purl": { "type": "string" },
+              "cpe": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "milestone": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "current": { "type": "string", "pattern": "^M[0-9]+$" },
+        "acceptanceCriteria": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "text", "state"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string" },
+              "text": { "type": "string" },
+              "state": { "enum": ["open", "passed", "failed"] }
+            }
+          }
+        }
+      }
+    },
+    "testStages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["stage", "result"],
+        "additionalProperties": false,
+        "properties": {
+          "stage": { "enum": ["L0", "L1", "L2", "L3", "L4", "L5", "L6", "L7", "L8", "L9"] },
+          "result": { "enum": ["passed", "failed", "skipped", "not-run"] },
+          "durationSeconds": { "type": "number", "minimum": 0 },
+          "details": { "type": "string" }
+        }
+      }
+    },
+    "pqc": {
+      "type": "array",
+      "description": "Gemessene Schlüsselaustausch-Verfahren je Strecke (L3/L8).",
+      "items": {
+        "type": "object",
+        "required": ["path", "protocol", "negotiated", "pq"],
+        "additionalProperties": false,
+        "properties": {
+          "path": { "type": "string", "description": "z. B. browser->edge, gateway->openssh" },
+          "protocol": { "enum": ["tls", "ssh", "rdp-tls"] },
+          "negotiated": { "type": "string", "description": "z. B. X25519MLKEM768, mlkem768x25519-sha256" },
+          "pq": { "type": "boolean" },
+          "signature": { "type": "string" }
+        }
+      }
+    },
+    "compatibility": {
+      "type": "array",
+      "description": "Getestete Kombinationen (Komponente × Version × Plattform × Stufe).",
+      "items": {
+        "type": "object",
+        "required": ["component", "version", "platform", "stage", "result"],
+        "additionalProperties": false,
+        "properties": {
+          "component": { "type": "string" },
+          "version": { "type": "string" },
+          "platform": { "type": "string" },
+          "stage": { "type": "string" },
+          "result": { "enum": ["passed", "failed"] }
+        }
+      }
+    },
+    "vulnerabilities": {
+      "type": "object",
+      "description": "Im öffentlichen Repository nur Zusammenfassungen nach Release; Details nur in der privaten Zentrale.",
+      "additionalProperties": false,
+      "properties": {
+        "scannedAt": { "type": "string", "format": "date-time" },
+        "counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "P0": { "type": "integer", "minimum": 0 },
+            "P1": { "type": "integer", "minimum": 0 },
+            "P2": { "type": "integer", "minimum": 0 },
+            "P3": { "type": "integer", "minimum": 0 },
+            "waitingForFix": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "component", "installedVersion", "class", "state"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "description": "CVE-/GHSA-/OSV-ID" },
+              "component": { "type": "string" },
+              "installedVersion": { "type": "string" },
+              "fixedVersion": { "type": "string" },
+              "class": { "enum": ["P0", "P1", "P2", "P3"] },
+              "state": { "enum": ["new", "waiting-for-fix", "fix-in-test", "released", "not-affected", "mitigated"] },
+              "kev": { "type": "boolean" },
+              "epss": { "type": "number", "minimum": 0, "maximum": 1 },
+              "cvss": { "type": "number", "minimum": 0, "maximum": 10 },
+              "dueAt": { "type": "string", "format": "date-time" },
+              "sources": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,59 @@
+# Regeln für vuln-watch (Einstufung, Fristen, Supportfenster).
+# Schwellenwerte sind Vorschläge aus dem Konzept und hier anpassbar.
+
+support:
+  # aktuelles Release + die beiden vorherigen Minor-Releases
+  previousMinorReleases: 2
+
+schedule:
+  dailyScanUtc: "14:00"        # nach der täglichen EPSS-Veröffentlichung (~13:30 UTC)
+  waitingForFixRecheck:
+    P0: 1h
+    P1: 6h
+    P2: 24h
+
+classes:
+  P0:
+    description: sofort
+    anyOf:
+      - kev: true
+      - { cvssMin: 9.0, networkExposed: true, codeReachable: true }
+      - { epssMin: 0.1, networkExposed: true }
+    releaseTargetAfterFix: 24h
+    autoMergeIf: patchFixAndAllRequiredStagesGreen
+  P1:
+    description: dringend
+    anyOf:
+      - { cvssMin: 7.0, codeReachable: true }
+      - { epssMin: 0.01 }
+    releaseTargetAfterFix: 7d
+    autoMergeIf: patchFixAndAllRequiredStagesGreen
+  P2:
+    description: regulär
+    releaseTargetAfterFix: 30d
+  P3:
+    description: nicht betroffen (VEX not_affected, Review durch zwei Personen)
+
+# Wie stark jede Komponente nach außen exponiert ist (Eingabe für "networkExposed")
+exposure:
+  nginx: internet
+  keycloak: via-edge
+  guacamole-webapp: via-edge
+  guacamole: internal
+  openbao: internal
+  postgresql: internal
+  pqpam-gateway: internet
+  pqpam-core: via-edge
+
+sources:
+  - trivy-sbom
+  - govulncheck
+  - osv-querybatch
+  - nvd-api-2.0
+  - cisa-kev
+  - first-epss-daily-csv
+  - vendor-advisories   # je Hersteller ein Adapter mit Vertragstest
+
+publication:
+  # Öffentliches Repository: keine Details zu ungefixten Funden.
+  publicDetailsBeforeFix: false

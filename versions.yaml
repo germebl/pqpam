@@ -1,0 +1,30 @@
+# Bill of Materials (BOM) – einzige Quelle für Versionen.
+# Alles Generierte (Compose, Helm-Values, Flux-Vorlagen, Doku-Tabellen, UI-Seite "System → Versionen")
+# entsteht aus dieser Datei. Stand der Versionen: Recherche vom 13.12.2026 (siehe docs/concept/produktkonzept.md).
+#
+# Offene Punkte für M0 (siehe docs/specs/M0.md):
+#  - Image-Namen von OpenBao und Keycloak gegen die offiziellen Installationsseiten prüfen.
+#  - Digests ("sha256:TODO") ermitteln und eintragen; ohne Digest besteht L0 nicht.
+#  - Version und SHA-256 des openbao-plugins-Release für LDAP-Secrets/-Auth bestimmen.
+
+bom: 2026.12.0
+
+components:
+  openbao:      { version: 2.7.3,  image: ghcr.io/openbao/openbao, digest: "sha256:TODO", supported: ">=2.7.0 <2.8.0" }
+  guacamole:    { version: 1.6.0,  source: "https://downloads.apache.org/guacamole/1.6.0/source/guacamole-server-1.6.0.tar.gz", sha256: "TODO" }
+  guacamole-webapp: { version: 1.6.0, image: guacamole/guacamole, digest: "sha256:TODO" }
+  keycloak:     { version: 26.8.2, image: quay.io/keycloak/keycloak, digest: "sha256:TODO" }
+  postgresql:   { version: "18.7", image: postgres, digest: "sha256:TODO", testAlso: ["19.0"] }
+  nginx:        { version: 1.30.9, source: nginx, build: { openssl: 3.5.8 } }
+  openssl:      { version: 3.5.8 }
+  go:           { version: 1.27.x }
+  k3s:          { version: v1.36.7+k3s1, testAlso: [v1.35.11+k3s1, v1.37.3+k3s1] }
+  flux:         { version: 2.10.0 }
+  debian:       { version: "13", image: debian, digest: "sha256:TODO" }
+  openbao-plugin-secrets-ldap: { version: "TODO", sha256: "TODO" }
+  openbao-plugin-auth-ldap:    { version: "TODO", sha256: "TODO" }
+
+# Mindeststände auf Zielsystemen (werden vom Agent beim Onboarding geprüft)
+targets:
+  linux:   { openssh: ">=10.0", openssh_min_with_warning: ">=9.9" }
+  windows: { os: "Windows Server 2025", update: "KB5099536 oder neuer" }

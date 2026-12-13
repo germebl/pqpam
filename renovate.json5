@@ -1,0 +1,29 @@
+// Renovate-Konfiguration (Entwurf aus dem Konzept).
+// Optionsnamen laut https://docs.renovatebot.com/configuration-options/
+// In M0 prüfen: matchUpdateTypes-Wert "major"; Regex gegen die echte versions.yaml testen.
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: ["config:recommended"],
+  dependencyDashboard: true,
+  separateMajorMinor: true,
+  separateMinorPatch: true,
+  minimumReleaseAge: "3 days",
+  // In M0 prüfen: ob Sicherheits-PRs minimumReleaseAge umgehen (Konzept verlangt das).
+  vulnerabilityAlerts: { labels: ["security"] },
+  osvVulnerabilityAlerts: true,
+  customManagers: [
+    {
+      customType: "regex",
+      managerFilePatterns: ["/^versions\\.yaml$/"],
+      matchStrings: [
+        "(?<depName>[a-z0-9-]+):\\s*\\{\\s*version:\\s*\"?(?<currentValue>[^,\\s\"]+)\"?,\\s*image:\\s*(?<packageName>[^,\\s]+)",
+      ],
+      datasourceTemplate: "docker",
+    },
+  ],
+  packageRules: [
+    { matchUpdateTypes: ["patch", "digest"], automerge: true, labels: ["bom:patch"] },
+    { matchUpdateTypes: ["minor"], automerge: false, labels: ["bom:minor"] },
+    { matchUpdateTypes: ["major"], automerge: false, labels: ["bom:major", "needs-adr"] },
+  ],
+}
