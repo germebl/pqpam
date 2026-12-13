@@ -1,0 +1,42 @@
+# Täglicher vuln-watch-Lauf im ÖFFENTLICHEN Repository (Gerüst M0).
+# Er prüft, dass SBOM-Erzeugung, OSV-Abfrage und Bericht funktionieren, veröffentlicht aber
+# KEINE Fundliste: keine Issues, keine Artefakte, keine Befunde im Log (SECURITY.md).
+# Der detaillierte Lauf findet im privaten Repository pqpam-central statt (importiert pkg/vulnwatch).
+# Zeitplan 14:00 UTC laut security-policy.yaml (schedule.dailyScanUtc).
+name: vuln-watch
+
+on:
+  schedule:
+    - cron: "0 14 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+env:
+  TOOLS_BIN: ${{ github.workspace }}/.tools/bin
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Werkzeuge
+        run: |
+          go build -o "$TOOLS_BIN/pqpamctl" ./cmd/pqpamctl
+          go build -o "$TOOLS_BIN/vuln-watch" ./cmd/vuln-watch
+          echo "$TOOLS_BIN" >> "$GITHUB_PATH"
+          PATH="$TOOLS_BIN:$PATH" ci/install-tools.sh trivy
+      - name: SBOM erzeugen
+        run: ci/build-sbom.sh base "$RUNNER_TEMP/sbom"
+      - name: Scan (Bericht bleibt auf dem Runner und wird gelöscht)
+        run: |
+          vuln-watch --sbom "$RUNNER_TEMP/sbom/base.cdx.json" --commit "$GITHUB_SHA" --kind nightly \
+            --out "$RUNNER_TEMP/private/vuln-report.json"
+          rm -rf "$RUNNER_TEMP/private"

@@ -1,0 +1,28 @@
+# yamllint-Konfiguration; Regeln: https://yamllint.readthedocs.io/en/stable/rules.html
+# (Quelltext: https://github.com/adrienverge/yamllint/blob/master/docs/rules.rst)
+extends: default
+
+ignore: |
+  .tools/
+  node_modules/
+  deploy/helm/pqpam/templates/
+
+rules:
+  document-start: disable
+  line-length:
+    max: 220
+    # Renovate verlangt pro BOM-Eintrag genau eine Zeile (renovate.json5).
+    ignore: |
+      versions.yaml
+  # Ausgerichtete Inline-Mappings in versions.yaml/security-policy.yaml sind gewollt.
+  braces:
+    max-spaces-inside: 1
+  colons:
+    max-spaces-after: -1
+  commas:
+    max-spaces-after: -1
+  # GitHub-Actions-Schlüssel `on:`
+  truthy:
+    check-keys: false
+  comments:
+    min-spaces-from-content: 1

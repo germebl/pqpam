@@ -23,7 +23,19 @@ Genaue Versionen: [`versions.yaml`](versions.yaml).
 - [Recherche-Grundlagen mit Quellen](docs/concept/recherche-grundlagen.md)
 - [Meilenstein-Spezifikationen](docs/specs/)
 - [Architekturentscheidungen](docs/adr/)
+- [Diagramme](docs/concept/diagramme.md)
+- [Versionen (generiert)](docs/site/reference/versions.md)
 - [Sicherheitsrichtlinie](SECURITY.md)
+
+## Entwickeln
+
+```bash
+go run ./cmd/pqpamctl bom          # generierte Dateien aus versions.yaml erzeugen
+go run ./cmd/pqpamctl bom --check  # prüfen (läuft in CI, L0)
+go test ./...                      # L1
+```
+
+Pipeline und Teststufen: [`.github/workflows/ci.yml`](.github/workflows/ci.yml), Skripte unter [`ci/`](ci/).
 
 ## Mitwirken
 

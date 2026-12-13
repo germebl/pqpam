@@ -1,0 +1,29 @@
+<!--{{ header "" }} Vorlage: templates/versions.md.tmpl -->
+
+# Versionen (BOM {{ .Version }})
+
+Quelle: [`versions.yaml`](../../../versions.yaml). Belege für Image-Namen, Digests und Prüfsummen: [`docs/specs/M0.md`](../../specs/M0.md).
+
+## Komponenten
+
+| Komponente | Version | Image / Quelle | Digest bzw. SHA-256 | Zusätzlich getestet |
+| --- | --- | --- | --- | --- |
+{{- range .Components }}
+| {{ .Name }} | {{ .Version }} | {{ if .Image }}{{ code .Image }}{{ else if .Source }}{{ code .Source }}{{ else if .Release }}Release {{ code .Release }}{{ else if .Build }}Build mit {{ build .Build }}{{ else }}–{{ end }} | {{ if .Digest }}{{ code .Digest }}{{ else if .DigestPending }}offen: {{ .DigestPending }}{{ else if .SHA256 }}{{ code .SHA256 }}{{ else }}–{{ end }} | {{ if .TestAlso }}{{ join .TestAlso ", " }}{{ else }}–{{ end }} |
+{{- end }}
+
+## Test-Abhängigkeiten (Canary)
+
+| Name | Version | Image | Digest |
+| --- | --- | --- | --- |
+{{- range .Canary }}
+| {{ .Name }} | {{ .Version }} | {{ code .Image }} | {{ code .Digest }} |
+{{- end }}
+
+## Werkzeuge der Pipeline
+
+| Werkzeug | Version | Bezug |
+| --- | --- | --- |
+{{- range .Tools }}
+| {{ .Name }} | {{ .Version }} | {{ if .Module }}Go-Modul {{ code .Module }}{{ else if .PyPI }}PyPI {{ code .PyPI }}{{ else if .NPM }}npm {{ code .NPM }}{{ else if .Release }}{{ code .Release }}{{ end }} |
+{{- end }}

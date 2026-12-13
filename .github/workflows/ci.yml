@@ -1,0 +1,143 @@
+# CI für pqpam: Teststufen L0 (Statik) und L1 (Unit), SBOM, Statusdaten.
+# Regeln: nur GitHub-gehostete Runner, Actions per Commit-SHA, permissions je Job (CLAUDE.md).
+# Syntax: https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  TOOLS_BIN: ${{ github.workspace }}/.tools/bin
+
+jobs:
+  l0:
+    name: L0 Statik
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: pqpamctl bauen
+        run: |
+          go build -o "$TOOLS_BIN/pqpamctl" ./cmd/pqpamctl
+          echo "$TOOLS_BIN" >> "$GITHUB_PATH"
+      - name: Werkzeuge installieren (Versionen aus versions.yaml)
+        run: ci/install-tools.sh helm staticcheck actionlint yamllint renovate
+      - name: Schema-Validierung versions.yaml
+        run: pqpamctl bom validate
+      - name: pqpamctl bom --check
+        run: pqpamctl bom --check
+      - name: Negativtest Handänderung an generierten Dateien
+        run: ci/bom-handedit-test.sh
+      - name: Workflows (SHA-Pins, Runner, permissions)
+        run: pqpamctl ci check-workflows
+      - name: actionlint
+        run: actionlint
+      - name: Lint Go (gofmt, go vet, staticcheck)
+        run: |
+          unformatted="$(gofmt -l .)"
+          if [ -n "$unformatted" ]; then echo "nicht gofmt-formatiert:"; echo "$unformatted"; exit 1; fi
+          go vet ./...
+          staticcheck ./...
+      - name: Lint YAML
+        run: yamllint --strict .
+      - name: docker compose config (alle Profilkombinationen)
+        run: ci/compose-config.sh
+      - name: helm lint und helm template
+        run: |
+          helm lint deploy/helm/pqpam
+          helm template deploy/helm/pqpam > /dev/null
+      - name: Renovate erkennt alle Image-Einträge
+        run: ci/renovate-extract.sh
+
+  l1:
+    name: L1 Unit
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: go test
+        run: go test -race ./...
+      - name: vuln-watch gegen echte OSV-API (Test-SBOM, keine Produktdaten)
+        env:
+          PQPAM_OSV_INTEGRATION: "1"
+        run: go test -run TestRealOSV ./pkg/vulnwatch
+
+  sbom:
+    name: SBOM images/base
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Werkzeuge
+        run: |
+          go build -o "$TOOLS_BIN/pqpamctl" ./cmd/pqpamctl
+          echo "$TOOLS_BIN" >> "$GITHUB_PATH"
+          PATH="$TOOLS_BIN:$PATH" ci/install-tools.sh trivy
+      - name: Image und SBOM bauen
+        run: ci/build-sbom.sh base "$RUNNER_TEMP/sbom"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom-base
+          path: ${{ runner.temp }}/sbom/base.cdx.json
+          if-no-files-found: error
+
+  status:
+    name: status.json
+    if: ${{ always() }}
+    needs: [l0, l1, sbom]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: status.json erzeugen und gegen das Schema validieren
+        env:
+          KIND: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && 'ci-main' || 'ci-pr' }}
+          L0: ${{ needs.l0.result }}
+          L1: ${{ needs.l1.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          go run ./cmd/pqpamctl status --kind "$KIND" --commit "$GITHUB_SHA" --ref "$GITHUB_REF" \
+            --run-url "$RUN_URL" --milestone M0 --stage "L0=$L0" --stage "L1=$L1" --out "$RUNNER_TEMP/status/status.json"
+      - name: Artefakt pqpam-status (nur main)
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pqpam-status
+          path: ${{ runner.temp }}/status/status.json
+          if-no-files-found: error

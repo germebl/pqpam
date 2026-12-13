@@ -1,0 +1,10 @@
+# GENERIERT von `pqpamctl bom` aus versions.yaml – nicht von Hand ändern.
+# Vorlage: templates/Chart.yaml.tmpl
+# Felder laut https://github.com/helm/helm-www/blob/main/docs/topics/charts.mdx ("The Chart.yaml File").
+apiVersion: v2
+name: pqpam
+description: PQC-fähige Privileged-Access-Plattform (Umbrella-Chart, Gerüst aus M0)
+type: application
+# Chart-Version folgt der BOM-Version (SemVer-kompatibel).
+version: 2026.12.0
+appVersion: "2026.12.0"
