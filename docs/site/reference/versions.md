@@ -11,7 +11,7 @@ Quelle: [`versions.yaml`](../../../versions.yaml). Belege für Image-Namen, Dige
 | openbao | 2.7.3 | `ghcr.io/openbao/openbao` | `sha256:ba4b133eb9586630024e71a617e66f37f29cc3534cdd46a6233e098ceded8dc9` | – |
 | guacamole | 1.6.0 | `https://downloads.apache.org/guacamole/1.6.0/source/guacamole-server-1.6.0.tar.gz` | `8bc45675da96d7b6f39728160181e3d4ff3c08f460f6d26de5805b642bf13f2b` | – |
 | guacamole-webapp | 1.6.0 | `docker.io/guacamole/guacamole` | `sha256:f344085e618bb05e22b964b0208dbd06d3468275bac70206f93805245e067b40` | – |
-| keycloak | 26.8.2 | `quay.io/keycloak/keycloak` | offen: quay.io in der Entwicklungsumgebung nicht erreichbar | – |
+| keycloak | 26.8.2 | `quay.io/keycloak/keycloak` | `sha256:b12c63c23040beff917078db3d32acfefae21383dc96362cd4b47dd7a9e3ec43` | – |
 | postgresql | 18.7 | `docker.io/library/postgres` | `sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328` | 19.0 |
 | nginx | 1.30.9 | `nginx` | – | – |
 | openssl | 3.5.8 | – | – | – |

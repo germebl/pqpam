@@ -14,7 +14,7 @@ images:
   keycloak:
     repository: quay.io/keycloak/keycloak
     tag: "26.8.2"
-    digest: ""
+    digest: "sha256:b12c63c23040beff917078db3d32acfefae21383dc96362cd4b47dd7a9e3ec43"
   postgresql:
     repository: docker.io/library/postgres
     tag: "18.7"

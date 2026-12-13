@@ -12,8 +12,7 @@ components:
   openbao:      { version: 2.7.3,  image: ghcr.io/openbao/openbao, digest: "sha256:ba4b133eb9586630024e71a617e66f37f29cc3534cdd46a6233e098ceded8dc9", supported: ">=2.7.0 <2.8.0" }
   guacamole:    { version: 1.6.0,  source: "https://downloads.apache.org/guacamole/1.6.0/source/guacamole-server-1.6.0.tar.gz", sha256: "8bc45675da96d7b6f39728160181e3d4ff3c08f460f6d26de5805b642bf13f2b" }
   guacamole-webapp: { version: 1.6.0, image: docker.io/guacamole/guacamole, digest: "sha256:f344085e618bb05e22b964b0208dbd06d3468275bac70206f93805245e067b40" }
-  # Digest nicht ermittelbar: quay.io ist in der Cloud-Sitzung blockiert (siehe docs/specs/M0.md, "Benötigte Domains").
-  keycloak:     { version: 26.8.2, image: quay.io/keycloak/keycloak, digestPending: "quay.io in der Entwicklungsumgebung nicht erreichbar" }
+  keycloak:     { version: 26.8.2, image: quay.io/keycloak/keycloak, digest: "sha256:b12c63c23040beff917078db3d32acfefae21383dc96362cd4b47dd7a9e3ec43" }
   postgresql:   { version: "18.7", image: docker.io/library/postgres, digest: "sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328", testAlso: ["19.0"] }
   nginx:        { version: 1.30.9, source: nginx, build: { openssl: 3.5.8 } }
   openssl:      { version: 3.5.8 }

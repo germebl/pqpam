@@ -28,6 +28,7 @@ Releases folgen der BOM-Version (`YYYY.MM.n`).
 
 ### Changed
 
+- `versions.yaml`: Keycloak 26.8.2 per Digest gepinnt (quay.io), `digestPending` entfällt.
 - `versions.yaml`: Digests, SHA-256-Prüfsummen, openbao-plugins-Releases, Go 1.27.5, voll qualifizierte
   Image-Namen; neue Abschnitte `canary` und `tools` (Belege in `docs/specs/M0.md`).
 - `renovate.json5`: Regex mit `currentDigest`, `versioningTemplate: docker`, `gitIgnoredAuthors`.

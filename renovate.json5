@@ -24,7 +24,7 @@
       // Trifft jeden Eintrag mit Image in versions.yaml (components und canary).
       // currentDigest im selben matchString → Renovate aktualisiert den Digest an Ort und Stelle
       // (docs: modules/manager/regex, Abschnitt "Digest pinning"). Einträge ohne Digest
-      // (digestPending) werden ebenfalls erkannt, bekommen aber keinen Digest eingetragen.
+      // (Ausnahme digestPending, derzeit ungenutzt) werden ebenfalls erkannt, bekommen aber keinen Digest eingetragen.
       customType: "regex",
       managerFilePatterns: ["/^versions\\.yaml$/"],
       matchStrings: [
