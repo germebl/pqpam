@@ -1,0 +1,11 @@
+{{ header "#" }}
+# Vorlage: templates/values.versions.yaml.tmpl
+# Wird von templates/bom-configmap.yaml per .Files.Get gelesen und kann zusätzlich mit -f eingebunden werden.
+bom: "{{ .Version }}"
+images:
+{{- range .Components }}{{ if .Image }}
+  {{ .Name }}:
+    repository: {{ .Image }}
+    tag: "{{ .Version }}"
+    digest: "{{ .Digest }}"
+{{- end }}{{ end }}

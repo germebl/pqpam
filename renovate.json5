@@ -1,6 +1,7 @@
-// Renovate-Konfiguration (Entwurf aus dem Konzept).
-// Optionsnamen laut https://docs.renovatebot.com/configuration-options/
-// In M0 prüfen: matchUpdateTypes-Wert "major"; Regex gegen die echte versions.yaml testen.
+// Renovate-Konfiguration für versions.yaml (BOM) und die übrigen Abhängigkeiten (Go-Module, Actions).
+// Optionsnamen und Werte belegt in der offiziellen Referenz (Quelltext: renovatebot/renovate,
+// docs/usage/configuration-options.md und lib/config/options/index.ts; Stand und Commit in docs/specs/M0.md):
+// https://docs.renovatebot.com/configuration-options/
 {
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
   extends: ["config:recommended"],
@@ -8,20 +9,35 @@
   separateMajorMinor: true,
   separateMinorPatch: true,
   minimumReleaseAge: "3 days",
-  // In M0 prüfen: ob Sicherheits-PRs minimumReleaseAge umgehen (Konzept verlangt das).
+  // Sicherheits-PRs: Der Default von vulnerabilityAlerts setzt minimumReleaseAge auf null
+  // (lib/config/options/index.ts); das Objekt ist "mergeable", die Labels hier ändern daran nichts.
+  // Voraussetzung: Dependency graph + Dependabot alerts im Repository aktiviert (Doku zu vulnerabilityAlerts).
   vulnerabilityAlerts: { labels: ["security"] },
+  // OSV-Alerts gelten nur für direkte Abhängigkeiten bestimmter Datasources (u. a. go, npm),
+  // nicht für die Datasource docker – die Images in versions.yaml deckt vuln-watch ab.
   osvVulnerabilityAlerts: true,
+  // Commits des Workflows bom-regen (generierte Dateien nach BOM-Änderung) gelten nicht als fremde Änderung.
+  // Identität laut https://github.com/actions/checkout (README, "Push a commit using the built-in token").
+  gitIgnoredAuthors: ["41898282+github-actions[bot]@users.noreply.github.com"],
   customManagers: [
     {
+      // Trifft jeden Eintrag mit Image in versions.yaml (components und canary).
+      // currentDigest im selben matchString → Renovate aktualisiert den Digest an Ort und Stelle
+      // (docs: modules/manager/regex, Abschnitt "Digest pinning"). Einträge ohne Digest
+      // (digestPending) werden ebenfalls erkannt, bekommen aber keinen Digest eingetragen.
       customType: "regex",
       managerFilePatterns: ["/^versions\\.yaml$/"],
       matchStrings: [
-        "(?<depName>[a-z0-9-]+):\\s*\\{\\s*version:\\s*\"?(?<currentValue>[^,\\s\"]+)\"?,\\s*image:\\s*(?<packageName>[^,\\s]+)",
+        "(?<depName>[a-z0-9-]+):\\s*\\{\\s*version:\\s*\"?(?<currentValue>[^,\\s\"]+)\"?,\\s*image:\\s*(?<packageName>[^,\\s]+)(?:,\\s*digest:\\s*\"(?<currentDigest>sha256:[a-f0-9]+)\")?",
       ],
       datasourceTemplate: "docker",
+      // Default des Regex-Managers wäre semver-coerced; Image-Tags wie "13" oder "18.7" brauchen docker-Versionierung.
+      versioningTemplate: "docker",
     },
   ],
   packageRules: [
+    // Gültige Werte von matchUpdateTypes: major, minor, patch, pin, pinDigest, digest,
+    // lockFileMaintenance, lockfileUpdate, rollback, bump, replacement.
     { matchUpdateTypes: ["patch", "digest"], automerge: true, labels: ["bom:patch"] },
     { matchUpdateTypes: ["minor"], automerge: false, labels: ["bom:minor"] },
     { matchUpdateTypes: ["major"], automerge: false, labels: ["bom:major", "needs-adr"] },

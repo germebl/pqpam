@@ -1,0 +1,25 @@
+# GENERIERT von `pqpamctl bom` aus versions.yaml – nicht von Hand ändern.
+# Vorlage: templates/values.versions.yaml.tmpl
+# Wird von templates/bom-configmap.yaml per .Files.Get gelesen und kann zusätzlich mit -f eingebunden werden.
+bom: "2026.12.0"
+images:
+  openbao:
+    repository: ghcr.io/openbao/openbao
+    tag: "2.7.3"
+    digest: "sha256:ba4b133eb9586630024e71a617e66f37f29cc3534cdd46a6233e098ceded8dc9"
+  guacamole-webapp:
+    repository: docker.io/guacamole/guacamole
+    tag: "1.6.0"
+    digest: "sha256:f344085e618bb05e22b964b0208dbd06d3468275bac70206f93805245e067b40"
+  keycloak:
+    repository: quay.io/keycloak/keycloak
+    tag: "26.8.2"
+    digest: ""
+  postgresql:
+    repository: docker.io/library/postgres
+    tag: "18.7"
+    digest: "sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328"
+  debian:
+    repository: docker.io/library/debian
+    tag: "13"
+    digest: "sha256:3cda3ca472ce45507a5109c6a3907093e24d9ae67d55954c9a07a45665dafba2"

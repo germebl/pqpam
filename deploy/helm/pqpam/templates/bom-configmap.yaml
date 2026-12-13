@@ -1,0 +1,13 @@
+# Stellt die BOM im Cluster bereit (Grundlage für "System → Versionen").
+# .Files.Get: https://github.com/helm/helm-www/blob/main/docs/chart_template_guide/accessing_files.md
+# indent:     https://github.com/helm/helm-www/blob/main/docs/chart_template_guide/function_list.mdx#indent
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-bom
+  labels:
+    app.kubernetes.io/name: pqpam
+    app.kubernetes.io/instance: {{ .Release.Name }}
+data:
+  values.versions.yaml: |-
+{{ .Files.Get "values.versions.yaml" | indent 4 }}

@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/germebl/pqpam/schema/versions.schema.json",
+  "title": "pqpam Bill of Materials (versions.yaml)",
+  "description": "Einzige Quelle für Versionen. Jede Komponente mit Image ist per Digest gepinnt; nur in begründeten Ausnahmefällen steht statt des Digests ein sichtbarer Vermerk digestPending.",
+  "type": "object",
+  "required": ["bom", "components", "tools"],
+  "additionalProperties": false,
+  "properties": {
+    "bom": { "type": "string", "pattern": "^[0-9]{4}\\.(0[1-9]|1[0-2])\\.[0-9]+$" },
+    "components": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "pattern": "^[a-z0-9][a-z0-9-]*$" },
+      "additionalProperties": { "$ref": "#/$defs/component" }
+    },
+    "canary": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z0-9][a-z0-9-]*$" },
+      "additionalProperties": { "$ref": "#/$defs/component" }
+    },
+    "tools": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z0-9][a-z0-9-]*$" },
+      "additionalProperties": { "$ref": "#/$defs/tool" }
+    },
+    "targets": { "type": "object" }
+  },
+  "$defs": {
+    "version": { "type": "string", "minLength": 1, "pattern": "^[^\\s,\"]+$" },
+    "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "component": {
+      "type": "object",
+      "required": ["version"],
+      "additionalProperties": false,
+      "properties": {
+        "version": { "$ref": "#/$defs/version" },
+        "image": { "type": "string", "pattern": "^[a-z0-9.-]+(:[0-9]+)?/[a-z0-9._/-]+$", "description": "Voll qualifizierter Image-Name ohne Tag (Registry/Pfad)." },
+        "digest": { "$ref": "#/$defs/digest" },
+        "digestPending": { "type": "string", "minLength": 10, "description": "Begründung, warum der Digest noch fehlt. Wird von pqpamctl als Warnung ausgegeben und im PR unter offenen Fakten geführt." },
+        "supported": { "type": "string" },
+        "source": { "type": "string" },
+        "sha256": { "$ref": "#/$defs/sha256" },
+        "binarySha256": { "$ref": "#/$defs/sha256" },
+        "release": { "type": "string" },
+        "artifact": { "type": "string" },
+        "build": { "type": "object", "additionalProperties": { "$ref": "#/$defs/version" } },
+        "testAlso": { "type": "array", "items": { "$ref": "#/$defs/version" } }
+      },
+      "dependentRequired": { "digest": ["image"], "digestPending": ["image"] },
+      "allOf": [
+        {
+          "if": { "required": ["image"] },
+          "then": { "oneOf": [ { "required": ["digest"] }, { "required": ["digestPending"] } ] }
+        },
+        {
+          "if": { "required": ["source"], "properties": { "source": { "pattern": "^https://" } } },
+          "then": { "required": ["sha256"] }
+        }
+      ]
+    },
+    "tool": {
+      "type": "object",
+      "required": ["version"],
+      "additionalProperties": false,
+      "properties": {
+        "version": { "$ref": "#/$defs/version" },
+        "module": { "type": "string" },
+        "pypi": { "type": "string" },
+        "npm": { "type": "string" },
+        "release": { "type": "string", "pattern": "^https://" },
+        "sha256": { "$ref": "#/$defs/sha256" }
+      },
+      "dependentRequired": { "release": ["sha256"] }
+    }
+  }
+}

@@ -31,6 +31,7 @@ trivy.dev
 - `quay.io`: Keycloak-Image. `deb.debian.org`/`security.debian.org`: `apt` in Debian-13-Images.
 - Dokumentationsseiten: damit Claude Konfiguration gegen die offizielle Doku belegen kann (Regel 1).
 - CVE-Quellen: OSV, NVD, CISA KEV, FIRST EPSS.
+- Ergebnis M0 (13.12.2026): blockiert waren `quay.io`, `openbao.org`, `www.keycloak.org`, `docs.renovatebot.com`, `go.dev`, `api.osv.dev`, `get.helm.sh` (alle oben enthalten, aber in der Sitzung nicht freigegeben). Erreichbar waren u. a. `ghcr.io`, Docker Hub (mit Rate-Limit 429), `downloads.apache.org`, `proxy.golang.org`, `registry.npmjs.org`, `pypi.org` und GitHub-Release-Downloads.
 - Die Liste ist ein Startpunkt (nicht vollständig verifiziert). Blockierte Domains meldet Claude im PR unter „Benötigte Domains“; dann hier und in der Umgebung ergänzen.
 - Alternative: **Full** (jede Domain). Einfacher, aber weniger kontrolliert.
 

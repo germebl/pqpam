@@ -9,5 +9,8 @@ go version || true
 docker --version || true
 docker compose version || true
 
-# Weitere Werkzeuge (helm, trivy, kind/k3d, govulncheck) ergänzt Claude Code in M0
-# hier, sobald die Download-Quellen und Prüfsummen belegt sind.
+# Pipeline-Werkzeuge (Versionen aus versions.yaml, Trivy mit SHA-256-Prüfung) – optional,
+# dauert wegen `go install helm` ca. 2 Minuten. Aus dem Repository-Verzeichnis:
+#   go build -o "$HOME/.local/pqpam-tools/bin/pqpamctl" ./cmd/pqpamctl
+#   PATH="$HOME/.local/pqpam-tools/bin:$PATH" ci/install-tools.sh helm staticcheck actionlint yamllint trivy
+# Renovate braucht Node 24 (/opt/node24/bin in der Cloud-Umgebung).

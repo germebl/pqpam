@@ -1,28 +1,42 @@
 # Bill of Materials (BOM) – einzige Quelle für Versionen.
-# Alles Generierte (Compose, Helm-Values, Flux-Vorlagen, Doku-Tabellen, UI-Seite "System → Versionen")
-# entsteht aus dieser Datei. Stand der Versionen: Recherche vom 13.12.2026 (siehe docs/concept/produktkonzept.md).
+# Alles Generierte (Compose, Helm-Values, Doku-Tabellen; später Flux-Vorlagen und die UI-Seite
+# "System → Versionen") entsteht aus dieser Datei mit `pqpamctl bom`. Schema: schema/versions.schema.json.
+# Stand der Versionen: Recherche vom 13.12.2026; Belege für Image-Namen, Digests und Prüfsummen in docs/specs/M0.md.
 #
-# Offene Punkte für M0 (siehe docs/specs/M0.md):
-#  - Image-Namen von OpenBao und Keycloak gegen die offiziellen Installationsseiten prüfen.
-#  - Digests ("sha256:TODO") ermitteln und eintragen; ohne Digest besteht L0 nicht.
-#  - Version und SHA-256 des openbao-plugins-Release für LDAP-Secrets/-Auth bestimmen.
+# Format-Regel für Renovate (renovate.json5, customManagers): Einträge mit Image stehen in EINER Zeile
+# in der Reihenfolge `version`, `image`, `digest`.
 
 bom: 2026.12.0
 
 components:
-  openbao:      { version: 2.7.3,  image: ghcr.io/openbao/openbao, digest: "sha256:TODO", supported: ">=2.7.0 <2.8.0" }
-  guacamole:    { version: 1.6.0,  source: "https://downloads.apache.org/guacamole/1.6.0/source/guacamole-server-1.6.0.tar.gz", sha256: "TODO" }
-  guacamole-webapp: { version: 1.6.0, image: guacamole/guacamole, digest: "sha256:TODO" }
-  keycloak:     { version: 26.8.2, image: quay.io/keycloak/keycloak, digest: "sha256:TODO" }
-  postgresql:   { version: "18.7", image: postgres, digest: "sha256:TODO", testAlso: ["19.0"] }
+  openbao:      { version: 2.7.3,  image: ghcr.io/openbao/openbao, digest: "sha256:ba4b133eb9586630024e71a617e66f37f29cc3534cdd46a6233e098ceded8dc9", supported: ">=2.7.0 <2.8.0" }
+  guacamole:    { version: 1.6.0,  source: "https://downloads.apache.org/guacamole/1.6.0/source/guacamole-server-1.6.0.tar.gz", sha256: "8bc45675da96d7b6f39728160181e3d4ff3c08f460f6d26de5805b642bf13f2b" }
+  guacamole-webapp: { version: 1.6.0, image: docker.io/guacamole/guacamole, digest: "sha256:f344085e618bb05e22b964b0208dbd06d3468275bac70206f93805245e067b40" }
+  # Digest nicht ermittelbar: quay.io ist in der Cloud-Sitzung blockiert (siehe docs/specs/M0.md, "Benötigte Domains").
+  keycloak:     { version: 26.8.2, image: quay.io/keycloak/keycloak, digestPending: "quay.io in der Entwicklungsumgebung nicht erreichbar" }
+  postgresql:   { version: "18.7", image: docker.io/library/postgres, digest: "sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328", testAlso: ["19.0"] }
   nginx:        { version: 1.30.9, source: nginx, build: { openssl: 3.5.8 } }
   openssl:      { version: 3.5.8 }
-  go:           { version: 1.27.x }
+  go:           { version: 1.27.5 }
   k3s:          { version: v1.36.7+k3s1, testAlso: [v1.35.11+k3s1, v1.37.3+k3s1] }
   flux:         { version: 2.10.0 }
-  debian:       { version: "13", image: debian, digest: "sha256:TODO" }
-  openbao-plugin-secrets-ldap: { version: "TODO", sha256: "TODO" }
-  openbao-plugin-auth-ldap:    { version: "TODO", sha256: "TODO" }
+  debian:       { version: "13", image: docker.io/library/debian, digest: "sha256:3cda3ca472ce45507a5109c6a3907093e24d9ae67d55954c9a07a45665dafba2" }
+  openbao-plugin-secrets-ldap: { version: 0.1.1, release: secrets-ldap-v0.1.1, artifact: openbao-plugin-secrets-ldap_linux_amd64_v1.tar.gz, sha256: "d8f5cdf5dd3b5ed72c342473335717dc705fa1c9801b9dcfe4e2cdeece7121f0", binarySha256: "4b24d4deec624d76bd8f950dfaf6f59822de14cfb9bd344e2e7c4c492cc77789" }
+  openbao-plugin-auth-ldap:    { version: 0.2.0, release: auth-ldap-v0.2.0, artifact: openbao-plugin-auth-ldap_linux_amd64_v1.tar.gz, sha256: "def2ca548b4a09f0df753ecd19dc8e670a4be4044d57a7c0208528fc340786d8", binarySha256: "b323b200b2dec50199f36de7dc95a661ce6662da3d53905973c0d7700b4185bb" }
+
+# Test-Abhängigkeit ohne Produktfunktion: Renovate soll für sie regelmäßig PRs öffnen, die L0/L1
+# durchlaufen (Abnahmekriterium M0). Wird in keine Deployment-Datei generiert.
+canary:
+  renovate-canary: { version: 3.24.3, image: docker.io/library/alpine, digest: "sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b89368a3c0371ea2c9a" }
+
+# Werkzeuge der Pipeline (CI und lokale Prüfungen).
+tools:
+  helm:        { version: v4.3.3,  module: helm.sh/helm/v4/cmd/helm }
+  staticcheck: { version: v0.8.2,  module: honnef.co/go/tools/cmd/staticcheck }
+  actionlint:  { version: v1.7.12, module: github.com/rhysd/actionlint/cmd/actionlint }
+  yamllint:    { version: 1.38.0,  pypi: yamllint }
+  renovate:    { version: 45.32.2, npm: renovate }
+  trivy:       { version: 0.77.0,  release: "https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz", sha256: "c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6" }
 
 # Mindeststände auf Zielsystemen (werden vom Agent beim Onboarding geprüft)
 targets:

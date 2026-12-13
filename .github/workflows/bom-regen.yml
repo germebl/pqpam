@@ -1,0 +1,39 @@
+# Renovate ändert nur versions.yaml. Dieser Workflow erzeugt auf Renovate-Branches die
+# generierten Dateien neu und committet sie (Renovate-Option gitIgnoredAuthors in renovate.json5).
+# Hintergrund: postUpgradeTasks sind in der gehosteten Renovate-App nicht frei nutzbar
+# (https://docs.renovatebot.com/configuration-options/#postupgradetasks).
+# Ausgelöst durch push (nicht pull_request), damit nie Code aus Forks mit Schreibrechten läuft.
+# Hinweis: Mit dem Standard-Token lösen Pushes keine neuen Workflow-Läufe aus
+# (https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow#triggering-a-workflow-from-a-workflow);
+# ist das Repository-Secret BOM_BOT_TOKEN (fein granularer Token, nur Contents: write auf pqpam)
+# gesetzt, wird es verwendet, damit die CI für den neuen Commit startet.
+name: bom-regen
+
+on:
+  push:
+    branches: ["renovate/**"]
+
+permissions: {}
+
+jobs:
+  regen:
+    if: ${{ github.repository == 'germebl/pqpam' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          token: ${{ secrets.BOM_BOT_TOKEN || github.token }}
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Generierte Dateien neu erzeugen
+        run: go run ./cmd/pqpamctl bom
+      - name: Committen, falls nötig
+        run: |
+          if git diff --quiet; then echo "keine Änderung"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "chore(bom): generierte Dateien neu erzeugt"
+          git push

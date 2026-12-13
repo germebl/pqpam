@@ -64,7 +64,7 @@ Quellen: Teleport-Spalten aus der [Teleport Feature Matrix](https://goteleport.c
 
 Benutzer erreichen Zielsysteme ausschließlich über die Edge (nginx für den Browser, Gateway für native Clients) und die Access-Rolle; Core, OpenBao, PostgreSQL und IdP liegen im internen Netz und sind untereinander per mTLS mit ML-DSA-Zertifikaten und hybridem ML-KEM verbunden.
 
-> Diagramm „Zielarchitektur PQPAM mit PQC-Status je Strecke“ ist nur im Original-Dokument enthalten (https://claude.ai/artifact/Km6yiy315LB5VL1HtA7vuL). Claude Code erstellt es in M0 als Mermaid-Diagramm neu.
+> Diagramm „Zielarchitektur PQPAM mit PQC-Status je Strecke“: siehe [diagramme.md](diagramme.md#zielarchitektur-mit-pqc-status-je-strecke) (Mermaid, neu erstellt in M0).
 
 Der Core steuert Gateway, Access-Rolle, Recorder und Agents über die interne gRPC-API (zur Übersicht nicht gezeichnet). Gelb markierte Strecken hängen von Fremdsoftware ab (FreeRDP in guacd, TLS-Stack der Ziel-Datenbank bzw. des Kubernetes-API-Servers) und werden in den PQC-Konformitätstests gemessen.
 
@@ -734,7 +734,7 @@ Für jeden P0/P1-Fund ermittelt vuln-watch die kleinste Version, die den Fehler 
 
 ### Ablauf auf einen Blick
 
-> Diagramm „vuln-watch: vom täglichen Scan zum Security-Release“ ist nur im Original-Dokument enthalten (https://claude.ai/artifact/Km6yiy315LB5VL1HtA7vuL). Claude Code erstellt es in M0 als Mermaid-Diagramm neu.
+> Diagramm „vuln-watch: vom täglichen Scan zum Security-Release“: siehe [diagramme.md](diagramme.md#vuln-watch-vom-täglichen-scan-zum-security-release) (Mermaid, neu erstellt in M0).
 
 Der einzige Weg ohne menschlichen Eingriff ist „P0/P1 → Fix als Patch verfügbar → alle Tests grün“; Minor-/Major-Fixes und rote Tests landen immer bei einer Person, mit fertig vorbereitetem Kandidaten bzw. aktiver Mitigation.
 
@@ -918,7 +918,7 @@ Die größten Risiken liegen in drei Fremdschnittstellen ohne offizielle Doku (G
 
 ### Offene Fakten (vor dem genannten Meilenstein zu klären)
 
-- [ ] M0: Offizielle Image-Namen von OpenBao und Keycloak; `matchUpdateTypes`-Wert `major` in Renovate.
+- [x] M0: Offizielle Image-Namen von OpenBao und Keycloak; `matchUpdateTypes`-Wert `major` in Renovate (Ergebnis mit Quellen: `docs/specs/M0.md`).
 - [ ] M0: Produktlizenz (Vorschlag Apache 2.0) und Produktname.
 - [ ] M1: Syntax der OpenBao-`initialize`-Blöcke in 2.7; CA-Schlüsseltypen der SSH-Engine (Ed25519?); `ext_key_usage`-Wertname `ClientAuth`; Debian-13-Version von FreeRDP.
 - [ ] M1: Go-1.27-API: `tls.ConnectionState.CurveID` und Verhalten von `KeyExchanges` in x/crypto/ssh.
